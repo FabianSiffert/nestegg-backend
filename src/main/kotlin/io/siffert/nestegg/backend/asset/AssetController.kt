@@ -31,6 +31,7 @@ class AssetController(
 	fun getAsset(@PathVariable id: UUID): AssetResponse = assetService.get(id)
 
 	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
 	fun createAsset(@Valid @RequestBody request: AssetRequest): ResponseEntity<AssetResponse> {
 		val created = assetService.create(request)
 		val location = ServletUriComponentsBuilder.fromCurrentRequest()

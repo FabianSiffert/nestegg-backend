@@ -34,6 +34,7 @@ class PricePointController(
 	): PricePointResponse = pricePointService.get(assetId, priceId)
 
 	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
 	fun createPrice(
 		@PathVariable assetId: UUID,
 		@Valid @RequestBody request: PricePointRequest,

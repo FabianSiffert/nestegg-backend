@@ -1,6 +1,7 @@
 package io.siffert.nestegg.backend.price
 
 import io.siffert.nestegg.backend.common.toApiString
+import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.PositiveOrZero
 import jakarta.validation.constraints.Size
@@ -11,6 +12,7 @@ import java.util.UUID
 data class PricePointRequest(
 	val recordedAt: Instant,
 
+	@field:Schema(types = ["string"])
 	@field:PositiveOrZero
 	@field:Digits(integer = 16, fraction = 8)
 	val unitPrice: BigDecimal,
