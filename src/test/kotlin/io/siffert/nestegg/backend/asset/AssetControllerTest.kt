@@ -71,6 +71,35 @@ class AssetControllerTest @Autowired constructor(
 	}
 
 	@Test
+	fun `lists assets with the price that has the newest recordedAt`() {
+		val withPrices = saveAsset(name = "With prices", createdAt = Instant.parse("2026-02-01T00:00:00Z"))
+		saveAsset(name = "Without prices", createdAt = Instant.parse("2026-01-01T00:00:00Z"))
+		savePrice(withPrices, "2026-03-01T09:00:00Z", "100")
+		savePrice(withPrices, "2026-03-01T15:00:00Z", "120.50")
+		savePrice(withPrices, "2026-02-15T09:00:00Z", "90")
+
+		mockMvc.get("/api/v1/assets").andExpect {
+			status { isOk() }
+			jsonPath("$[0].latestPrice.unitPrice") { value("120.5") }
+			jsonPath("$[0].latestPrice.recordedAt") { value("2026-03-01T15:00:00Z") }
+			jsonPath("$[1].latestPrice") { value(nullValue()) }
+		}
+	}
+
+	@Test
+	fun `gets an asset with the price that has the newest recordedAt`() {
+		val asset = saveAsset(name = "MSCI World ETF")
+		savePrice(asset, "2026-03-01T09:00:00Z", "100")
+		savePrice(asset, "2026-02-15T09:00:00Z", "90")
+
+		mockMvc.get("/api/v1/assets/${asset.id}").andExpect {
+			status { isOk() }
+			jsonPath("$.latestPrice.unitPrice") { value("100") }
+			jsonPath("$.latestPrice.recordedAt") { value("2026-03-01T09:00:00Z") }
+		}
+	}
+
+	@Test
 	fun `gets an asset`() {
 		val asset = saveAsset(name = "MSCI World ETF")
 
@@ -206,4 +235,9 @@ class AssetControllerTest @Autowired constructor(
 
 	private fun saveAsset(name: String, createdAt: Instant = Instant.now()): Asset =
 		assetRepository.save(Asset(name = name, type = AssetType.SECURITY, currency = "EUR", createdAt = createdAt))
+
+	private fun savePrice(asset: Asset, recordedAt: String, unitPrice: String): PricePoint =
+		pricePointRepository.save(
+			PricePoint(assetId = asset.id, recordedAt = Instant.parse(recordedAt), unitPrice = BigDecimal(unitPrice)),
+		)
 }

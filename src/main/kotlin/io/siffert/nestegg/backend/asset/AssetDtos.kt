@@ -1,5 +1,7 @@
 package io.siffert.nestegg.backend.asset
 
+import io.siffert.nestegg.backend.common.toApiString
+import io.siffert.nestegg.backend.price.PricePoint
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
@@ -27,6 +29,12 @@ data class AssetResponse(
 	val currency: String,
 	val notes: String?,
 	val createdAt: Instant,
+	val latestPrice: LatestPriceResponse?,
+)
+
+data class LatestPriceResponse(
+	val unitPrice: String,
+	val recordedAt: Instant,
 )
 
 fun AssetRequest.toEntity(id: UUID = UUID.randomUUID(), createdAt: Instant = Instant.now()) = Asset(
@@ -38,11 +46,17 @@ fun AssetRequest.toEntity(id: UUID = UUID.randomUUID(), createdAt: Instant = Ins
 	createdAt = createdAt,
 )
 
-fun Asset.toResponse() = AssetResponse(
+fun Asset.toResponse(latestPrice: PricePoint?) = AssetResponse(
 	id = id,
 	name = name,
 	type = type,
 	currency = currency,
 	notes = notes,
 	createdAt = createdAt,
+	latestPrice = latestPrice?.toLatestPriceResponse(),
+)
+
+fun PricePoint.toLatestPriceResponse() = LatestPriceResponse(
+	unitPrice = unitPrice.toApiString(),
+	recordedAt = recordedAt,
 )

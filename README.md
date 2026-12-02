@@ -91,6 +91,8 @@ All endpoints live under `/api/v1`. The full specification is available in Swagg
 | `PUT` | `/assets/{assetId}/prices/{priceId}` | Replace a price |
 | `DELETE` | `/assets/{assetId}/prices/{priceId}` | Delete a price |
 
+Every asset response contains `latestPrice` with `unitPrice` and `recordedAt` of the price with the newest `recordedAt`, or `null` if the asset has no prices.
+
 Error responses: `400` for invalid input or prices in the future, `404` for unknown assets or prices.
 
 Codes in `errors[]` of a `400`:

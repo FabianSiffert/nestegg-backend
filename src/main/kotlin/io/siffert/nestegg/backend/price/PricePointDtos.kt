@@ -1,5 +1,6 @@
 package io.siffert.nestegg.backend.price
 
+import io.siffert.nestegg.backend.common.toApiString
 import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.PositiveOrZero
 import jakarta.validation.constraints.Size
@@ -44,7 +45,7 @@ fun PricePoint.toResponse() = PricePointResponse(
 	id = id,
 	assetId = assetId,
 	recordedAt = recordedAt,
-	unitPrice = unitPrice.stripTrailingZeros().toPlainString(),
+	unitPrice = unitPrice.toApiString(),
 	note = note,
 	createdAt = createdAt,
 )
