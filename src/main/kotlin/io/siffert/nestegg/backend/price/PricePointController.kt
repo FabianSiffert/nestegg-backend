@@ -1,5 +1,6 @@
 package io.siffert.nestegg.backend.price
 
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -15,23 +16,25 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 import java.util.UUID
 
+// springdoc derives each operationId from the method name; renaming a method renames it in the generated client.
 @RestController
 @RequestMapping("/api/v1/assets/{assetId}/prices")
+@Tag(name = "Prices")
 class PricePointController(
 	private val pricePointService: PricePointService,
 ) {
 
 	@GetMapping
-	fun list(@PathVariable assetId: UUID): List<PricePointResponse> = pricePointService.list(assetId)
+	fun listPrices(@PathVariable assetId: UUID): List<PricePointResponse> = pricePointService.list(assetId)
 
 	@GetMapping("/{priceId}")
-	fun get(
+	fun getPrice(
 		@PathVariable assetId: UUID,
 		@PathVariable priceId: UUID,
 	): PricePointResponse = pricePointService.get(assetId, priceId)
 
 	@PostMapping
-	fun create(
+	fun createPrice(
 		@PathVariable assetId: UUID,
 		@Valid @RequestBody request: PricePointRequest,
 	): ResponseEntity<PricePointResponse> {
@@ -44,7 +47,7 @@ class PricePointController(
 	}
 
 	@PutMapping("/{priceId}")
-	fun update(
+	fun updatePrice(
 		@PathVariable assetId: UUID,
 		@PathVariable priceId: UUID,
 		@Valid @RequestBody request: PricePointRequest,
@@ -52,7 +55,7 @@ class PricePointController(
 
 	@DeleteMapping("/{priceId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	fun delete(
+	fun deletePrice(
 		@PathVariable assetId: UUID,
 		@PathVariable priceId: UUID,
 	) {

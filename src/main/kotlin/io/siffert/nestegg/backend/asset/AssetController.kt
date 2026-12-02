@@ -1,5 +1,6 @@
 package io.siffert.nestegg.backend.asset
 
+import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -15,20 +16,22 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder
 import java.util.UUID
 
+// springdoc derives each operationId from the method name; renaming a method renames it in the generated client.
 @RestController
 @RequestMapping("/api/v1/assets")
+@Tag(name = "Assets")
 class AssetController(
 	private val assetService: AssetService,
 ) {
 
 	@GetMapping
-	fun list(): List<AssetResponse> = assetService.list()
+	fun listAssets(): List<AssetResponse> = assetService.list()
 
 	@GetMapping("/{id}")
-	fun get(@PathVariable id: UUID): AssetResponse = assetService.get(id)
+	fun getAsset(@PathVariable id: UUID): AssetResponse = assetService.get(id)
 
 	@PostMapping
-	fun create(@Valid @RequestBody request: AssetRequest): ResponseEntity<AssetResponse> {
+	fun createAsset(@Valid @RequestBody request: AssetRequest): ResponseEntity<AssetResponse> {
 		val created = assetService.create(request)
 		val location = ServletUriComponentsBuilder.fromCurrentRequest()
 			.path("/{id}")
@@ -38,14 +41,14 @@ class AssetController(
 	}
 
 	@PutMapping("/{id}")
-	fun update(
+	fun updateAsset(
 		@PathVariable id: UUID,
 		@Valid @RequestBody request: AssetRequest,
 	): AssetResponse = assetService.update(id, request)
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	fun delete(@PathVariable id: UUID) {
+	fun deleteAsset(@PathVariable id: UUID) {
 		assetService.delete(id)
 	}
 }
