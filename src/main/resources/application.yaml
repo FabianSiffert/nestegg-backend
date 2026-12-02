@@ -9,6 +9,9 @@ spring:
     hibernate:
       ddl-auto: validate
 
+springdoc:
+  default-produces-media-type: application/json
+
 logging:
   pattern:
     correlation: "[%X{requestId:-}] "

@@ -3,6 +3,7 @@ package io.siffert.nestegg.backend.common
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.slf4j.MDC
+import org.springframework.beans.TypeMismatchException
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
@@ -66,6 +67,19 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
 		}
 		log.warn(error.message)
 		return handleExceptionInternal(ex, inputProblem(status, error.message, listOf(error)), headers, status, request)
+	}
+
+	override fun handleTypeMismatch(
+		ex: TypeMismatchException,
+		headers: HttpHeaders,
+		status: HttpStatusCode,
+		request: WebRequest,
+	): ResponseEntity<Any>? {
+		val field = ex.propertyName
+		val message = field?.let { "Invalid value for field '$it'" } ?: "Invalid value"
+		val error = InputError(field = field, code = "InvalidValue", message = message)
+		log.warn(message)
+		return handleExceptionInternal(ex, inputProblem(status, message, listOf(error)), headers, status, request)
 	}
 
 	// Every response built by ResponseEntityExceptionHandler passes through here, including Spring's built-in errors.

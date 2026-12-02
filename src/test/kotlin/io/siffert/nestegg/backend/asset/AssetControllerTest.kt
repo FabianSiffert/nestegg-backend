@@ -203,6 +203,16 @@ class AssetControllerTest @Autowired constructor(
 	}
 
 	@Test
+	fun `rejects an invalid asset id with a list of errors`() {
+		mockMvc.get("/api/v1/assets/not-a-uuid").andExpect {
+			status { isBadRequest() }
+			jsonPath("$.detail") { value("Invalid value for field 'id'") }
+			jsonPath("$.errors[0].field") { value("id") }
+			jsonPath("$.errors[0].code") { value("InvalidValue") }
+		}
+	}
+
+	@Test
 	fun `returns the request id in the header and in error responses`() {
 		val result = mockMvc.get("/api/v1/assets/${UUID.randomUUID()}").andExpect {
 			status { isNotFound() }

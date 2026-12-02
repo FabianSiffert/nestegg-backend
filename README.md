@@ -98,7 +98,7 @@ Error responses: `400` for invalid input or prices in the future, `404` for unkn
 Codes in `errors[]` of a `400`:
 
 - Bean Validation constraint names such as `NotBlank`, `Pattern` or `PositiveOrZero`. A constraint on the whole request has `field: null`.
-- `InvalidValue`: a field is missing or has the wrong type. Only the first such field is reported.
+- `InvalidValue`: a field is missing or has the wrong type, or a path parameter is not a valid UUID. Only the first such field is reported.
 - `MalformedBody`: the body is not valid JSON. `field` is `null`.
 - `PastOrPresent`: `recordedAt` of a price lies in the future.
 
