@@ -32,8 +32,9 @@ See `docs/inv-integration.md`.
 ## Production
 
 14. [ ] Spring Security; enable CORS in the security filter chain (`http.cors { }`), otherwise preflight requests are rejected before reaching the MVC CORS config
-15. [ ] Dockerfile, production profile, add the web client's real origin to `nestegg.cors.allowed-origins` (e.g. via the `NESTEGG_CORS_ALLOWED_ORIGINS` environment variable)
-16. [ ] Structured JSON logging (`logging.structured.format.console`)
+15. [ ] Accounts with Google sign-in: the clients (web via Google Identity Services, Android via Credential Manager) send a Google ID token to the backend, which verifies it, creates the user and issues its own session or token. Scope assets and prices per user.
+16. [ ] Dockerfile, production profile, add the web client's real origin to `nestegg.cors.allowed-origins` (e.g. via the `NESTEGG_CORS_ALLOWED_ORIGINS` environment variable)
+17. [ ] Structured JSON logging (`logging.structured.format.console`)
 
 ## Anytime, small
 
