@@ -26,6 +26,7 @@ data class PricePointResponse(
 	val assetId: UUID,
 	val recordedAt: Instant,
 	val unitPrice: String,
+	@field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
 	val note: String?,
 	val createdAt: Instant,
 )

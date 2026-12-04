@@ -2,6 +2,7 @@ package io.siffert.nestegg.backend.asset
 
 import io.siffert.nestegg.backend.common.toApiString
 import io.siffert.nestegg.backend.price.PricePoint
+import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
@@ -27,8 +28,10 @@ data class AssetResponse(
 	val name: String,
 	val type: AssetType,
 	val currency: String,
+	@field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
 	val notes: String?,
 	val createdAt: Instant,
+	@field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
 	val latestPrice: LatestPriceResponse?,
 )
 

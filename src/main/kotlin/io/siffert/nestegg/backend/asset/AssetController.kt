@@ -27,8 +27,8 @@ class AssetController(
 	@GetMapping
 	fun listAssets(): List<AssetResponse> = assetService.list()
 
-	@GetMapping("/{id}")
-	fun getAsset(@PathVariable id: UUID): AssetResponse = assetService.get(id)
+	@GetMapping("/{assetId}")
+	fun getAsset(@PathVariable assetId: UUID): AssetResponse = assetService.get(assetId)
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
@@ -41,15 +41,15 @@ class AssetController(
 		return ResponseEntity.created(location).body(created)
 	}
 
-	@PutMapping("/{id}")
+	@PutMapping("/{assetId}")
 	fun updateAsset(
-		@PathVariable id: UUID,
+		@PathVariable assetId: UUID,
 		@Valid @RequestBody request: AssetRequest,
-	): AssetResponse = assetService.update(id, request)
+	): AssetResponse = assetService.update(assetId, request)
 
-	@DeleteMapping("/{id}")
+	@DeleteMapping("/{assetId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	fun deleteAsset(@PathVariable id: UUID) {
-		assetService.delete(id)
+	fun deleteAsset(@PathVariable assetId: UUID) {
+		assetService.delete(assetId)
 	}
 }

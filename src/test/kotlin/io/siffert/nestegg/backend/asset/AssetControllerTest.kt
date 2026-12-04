@@ -206,8 +206,8 @@ class AssetControllerTest @Autowired constructor(
 	fun `rejects an invalid asset id with a list of errors`() {
 		mockMvc.get("/api/v1/assets/not-a-uuid").andExpect {
 			status { isBadRequest() }
-			jsonPath("$.detail") { value("Invalid value for field 'id'") }
-			jsonPath("$.errors[0].field") { value("id") }
+			jsonPath("$.detail") { value("Invalid value for field 'assetId'") }
+			jsonPath("$.errors[0].field") { value("assetId") }
 			jsonPath("$.errors[0].code") { value("InvalidValue") }
 		}
 	}
