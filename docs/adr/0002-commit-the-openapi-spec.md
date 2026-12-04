@@ -25,6 +25,6 @@ The spec is committed as `openapi.json` in the repository root. `OpenApiSpecTest
 - After every API change, the first test run fails on purpose. Review the diff of `openapi.json`, commit it and run the tests again.
 - The diff of `openapi.json` shows what an API change means for clients.
 - The test writes into the working tree, which is unusual for a test.
-- `main` only has the current spec if the tests ran before pushing. There is no CI in this repository yet to enforce it.
+- The CI workflow runs the tests on every push to `main` and on pull requests, so a forgotten `openapi.json` shows up as a failed build. It only checks; committing the file stays a manual step.
 - `servers` in the file says `http://localhost` because MockMvc runs without a real port. Clients ignore it and configure their own base URL.
 - `/v3/api-docs` is also pretty-printed and sorted at runtime.

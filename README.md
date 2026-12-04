@@ -62,6 +62,8 @@ Tests start their own disposable PostgreSQL container via Testcontainers and do 
 
 `OpenApiSpecTest` compares `openapi.json` with the generated specification. If they differ, it overwrites the file and fails; review the diff, commit the file and run the tests again.
 
+GitHub Actions runs the tests on every push to `main` and on pull requests (`.github/workflows/ci.yml`).
+
 ### Reset the local database
 
 Stop the application, then remove the container together with its data:
