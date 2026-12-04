@@ -5,7 +5,7 @@ Ordered by dependency: work top to bottom.
 ## Before the frontend
 
 1. [x] OpenAPI: unique `operationId` per endpoint and one `@Tag` per controller, so generated client code gets readable names
-2. [ ] Check `/v3/api-docs`: required/nullable fields are correct, `unitPrice` is a string in responses and accepts number or string in requests
+2. [x] Check `/v3/api-docs`: required/nullable fields are correct, `unitPrice` is documented as a string in requests and responses
 3. [x] Add the latest price to `AssetResponse` (nullable), so the asset list does not need one price request per asset
 
 ## Frontend, first version
