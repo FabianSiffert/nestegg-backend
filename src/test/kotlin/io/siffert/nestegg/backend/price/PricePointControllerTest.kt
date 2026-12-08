@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.get
@@ -43,6 +44,7 @@ class PricePointControllerTest @Autowired constructor(
 	@Test
 	fun `creates a price from a string and normalizes it`() {
 		mockMvc.post("/api/v1/assets/${asset.id}/prices") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"recordedAt":"2026-01-01T09:00:00Z","unitPrice":"340.50","note":"eBay"}"""
 		}.andExpect {
@@ -58,6 +60,7 @@ class PricePointControllerTest @Autowired constructor(
 	@Test
 	fun `creates a price from a number`() {
 		mockMvc.post("/api/v1/assets/${asset.id}/prices") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"recordedAt":"2026-01-01T09:00:00Z","unitPrice":335}"""
 		}.andExpect {
@@ -71,6 +74,7 @@ class PricePointControllerTest @Autowired constructor(
 		savePrice(asset, "2026-01-01T09:00:00Z", "100")
 
 		mockMvc.post("/api/v1/assets/${asset.id}/prices") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"recordedAt":"2026-01-01T15:00:00Z","unitPrice":"101"}"""
 		}.andExpect {
@@ -83,6 +87,7 @@ class PricePointControllerTest @Autowired constructor(
 	@Test
 	fun `rejects a price in the future`() {
 		mockMvc.post("/api/v1/assets/${asset.id}/prices") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"recordedAt":"2099-01-01T00:00:00Z","unitPrice":"1"}"""
 		}.andExpect {
@@ -98,6 +103,7 @@ class PricePointControllerTest @Autowired constructor(
 	@Test
 	fun `rejects a negative price`() {
 		mockMvc.post("/api/v1/assets/${asset.id}/prices") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"recordedAt":"2026-01-01T09:00:00Z","unitPrice":"-1"}"""
 		}.andExpect {
@@ -113,7 +119,9 @@ class PricePointControllerTest @Autowired constructor(
 		savePrice(asset, "2026-01-01T09:00:00Z", "100")
 		savePrice(asset, "2026-02-01T09:00:00Z", "200")
 
-		mockMvc.get("/api/v1/assets/${asset.id}/prices").andExpect {
+		mockMvc.get("/api/v1/assets/${asset.id}/prices") {
+			with(jwt())
+		}.andExpect {
 			status { isOk() }
 			jsonPath("$.length()") { value(3) }
 			jsonPath("$[0].unitPrice") { value("100") }
@@ -126,7 +134,9 @@ class PricePointControllerTest @Autowired constructor(
 	fun `returns 404 for prices of an unknown asset`() {
 		val unknownAssetId = UUID.randomUUID()
 
-		mockMvc.get("/api/v1/assets/$unknownAssetId/prices").andExpect {
+		mockMvc.get("/api/v1/assets/$unknownAssetId/prices") {
+			with(jwt())
+		}.andExpect {
 			status { isNotFound() }
 			jsonPath("$.detail") { value("Asset $unknownAssetId not found") }
 		}
@@ -137,7 +147,9 @@ class PricePointControllerTest @Autowired constructor(
 		val otherAsset = saveAsset("Other asset")
 		val otherPrice = savePrice(otherAsset, "2026-01-01T09:00:00Z", "100")
 
-		mockMvc.get("/api/v1/assets/${asset.id}/prices/${otherPrice.id}").andExpect {
+		mockMvc.get("/api/v1/assets/${asset.id}/prices/${otherPrice.id}") {
+			with(jwt())
+		}.andExpect {
 			status { isNotFound() }
 			jsonPath("$.detail") { value("Price point ${otherPrice.id} not found") }
 		}
@@ -148,6 +160,7 @@ class PricePointControllerTest @Autowired constructor(
 		val price = savePrice(asset, "2026-01-01T09:00:00Z", "100", createdAt = Instant.parse("2026-01-01T09:05:00Z"))
 
 		mockMvc.put("/api/v1/assets/${asset.id}/prices/${price.id}") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"recordedAt":"2026-01-02T10:00:00Z","unitPrice":"350","note":"Corrected"}"""
 		}.andExpect {
@@ -168,7 +181,9 @@ class PricePointControllerTest @Autowired constructor(
 	fun `deletes a price`() {
 		val price = savePrice(asset, "2026-01-01T09:00:00Z", "100")
 
-		mockMvc.delete("/api/v1/assets/${asset.id}/prices/${price.id}").andExpect {
+		mockMvc.delete("/api/v1/assets/${asset.id}/prices/${price.id}") {
+			with(jwt())
+		}.andExpect {
 			status { isNoContent() }
 		}
 

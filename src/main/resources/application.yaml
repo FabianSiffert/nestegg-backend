@@ -8,6 +8,14 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://securetoken.google.com/nestegg-siffertio
+          jwk-set-uri: https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com
+          audiences:
+            - nestegg-siffertio
 
 springdoc:
   default-produces-media-type: application/json

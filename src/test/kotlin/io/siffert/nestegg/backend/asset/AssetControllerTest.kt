@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.get
@@ -42,6 +43,7 @@ class AssetControllerTest @Autowired constructor(
 	@Test
 	fun `creates an asset`() {
 		mockMvc.post("/api/v1/assets") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"name":"MSCI World ETF","type":"SECURITY","currency":"EUR","notes":"Savings plan"}"""
 		}.andExpect {
@@ -62,7 +64,9 @@ class AssetControllerTest @Autowired constructor(
 		saveAsset(name = "Older", createdAt = Instant.parse("2026-01-01T00:00:00Z"))
 		saveAsset(name = "Newer", createdAt = Instant.parse("2026-02-01T00:00:00Z"))
 
-		mockMvc.get("/api/v1/assets").andExpect {
+		mockMvc.get("/api/v1/assets") {
+			with(jwt())
+		}.andExpect {
 			status { isOk() }
 			jsonPath("$.length()") { value(2) }
 			jsonPath("$[0].name") { value("Newer") }
@@ -78,7 +82,9 @@ class AssetControllerTest @Autowired constructor(
 		savePrice(withPrices, "2026-03-01T15:00:00Z", "120.50")
 		savePrice(withPrices, "2026-02-15T09:00:00Z", "90")
 
-		mockMvc.get("/api/v1/assets").andExpect {
+		mockMvc.get("/api/v1/assets") {
+			with(jwt())
+		}.andExpect {
 			status { isOk() }
 			jsonPath("$[0].latestPrice.unitPrice") { value("120.5") }
 			jsonPath("$[0].latestPrice.recordedAt") { value("2026-03-01T15:00:00Z") }
@@ -92,7 +98,9 @@ class AssetControllerTest @Autowired constructor(
 		savePrice(asset, "2026-03-01T09:00:00Z", "100")
 		savePrice(asset, "2026-02-15T09:00:00Z", "90")
 
-		mockMvc.get("/api/v1/assets/${asset.id}").andExpect {
+		mockMvc.get("/api/v1/assets/${asset.id}") {
+			with(jwt())
+		}.andExpect {
 			status { isOk() }
 			jsonPath("$.latestPrice.unitPrice") { value("100") }
 			jsonPath("$.latestPrice.recordedAt") { value("2026-03-01T09:00:00Z") }
@@ -103,7 +111,9 @@ class AssetControllerTest @Autowired constructor(
 	fun `gets an asset`() {
 		val asset = saveAsset(name = "MSCI World ETF")
 
-		mockMvc.get("/api/v1/assets/${asset.id}").andExpect {
+		mockMvc.get("/api/v1/assets/${asset.id}") {
+			with(jwt())
+		}.andExpect {
 			status { isOk() }
 			jsonPath("$.id") { value(asset.id.toString()) }
 			jsonPath("$.name") { value("MSCI World ETF") }
@@ -114,7 +124,9 @@ class AssetControllerTest @Autowired constructor(
 	fun `returns 404 for an unknown asset`() {
 		val id = UUID.randomUUID()
 
-		mockMvc.get("/api/v1/assets/$id").andExpect {
+		mockMvc.get("/api/v1/assets/$id") {
+			with(jwt())
+		}.andExpect {
 			status { isNotFound() }
 			content { contentType(MediaType.APPLICATION_PROBLEM_JSON) }
 			jsonPath("$.detail") { value("Asset $id not found") }
@@ -126,6 +138,7 @@ class AssetControllerTest @Autowired constructor(
 		val asset = saveAsset(name = "Old name", createdAt = Instant.parse("2026-01-01T00:00:00Z"))
 
 		mockMvc.put("/api/v1/assets/${asset.id}") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"name":"New name","type":"OTHER","currency":"USD","notes":"Updated"}"""
 		}.andExpect {
@@ -150,11 +163,15 @@ class AssetControllerTest @Autowired constructor(
 			PricePoint(assetId = asset.id, recordedAt = Instant.parse("2026-01-01T09:00:00Z"), unitPrice = BigDecimal("100")),
 		)
 
-		mockMvc.delete("/api/v1/assets/${asset.id}").andExpect {
+		mockMvc.delete("/api/v1/assets/${asset.id}") {
+			with(jwt())
+		}.andExpect {
 			status { isNoContent() }
 		}
 
-		mockMvc.get("/api/v1/assets/${asset.id}").andExpect {
+		mockMvc.get("/api/v1/assets/${asset.id}") {
+			with(jwt())
+		}.andExpect {
 			status { isNotFound() }
 		}
 		assertEquals(0L, pricePointRepository.count())
@@ -163,6 +180,7 @@ class AssetControllerTest @Autowired constructor(
 	@Test
 	fun `rejects invalid fields with a list of errors`() {
 		mockMvc.post("/api/v1/assets") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"name":"","type":"SECURITY","currency":"eur"}"""
 		}.andExpect {
@@ -179,6 +197,7 @@ class AssetControllerTest @Autowired constructor(
 	@Test
 	fun `rejects a malformed request body`() {
 		mockMvc.post("/api/v1/assets") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = "not json"
 		}.andExpect {
@@ -192,6 +211,7 @@ class AssetControllerTest @Autowired constructor(
 	@Test
 	fun `rejects a request with a missing field`() {
 		mockMvc.post("/api/v1/assets") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"type":"SECURITY","currency":"EUR"}"""
 		}.andExpect {
@@ -204,7 +224,9 @@ class AssetControllerTest @Autowired constructor(
 
 	@Test
 	fun `rejects an invalid asset id with a list of errors`() {
-		mockMvc.get("/api/v1/assets/not-a-uuid").andExpect {
+		mockMvc.get("/api/v1/assets/not-a-uuid") {
+			with(jwt())
+		}.andExpect {
 			status { isBadRequest() }
 			jsonPath("$.detail") { value("Invalid value for field 'assetId'") }
 			jsonPath("$.errors[0].field") { value("assetId") }
@@ -214,7 +236,9 @@ class AssetControllerTest @Autowired constructor(
 
 	@Test
 	fun `returns the request id in the header and in error responses`() {
-		val result = mockMvc.get("/api/v1/assets/${UUID.randomUUID()}").andExpect {
+		val result = mockMvc.get("/api/v1/assets/${UUID.randomUUID()}") {
+			with(jwt())
+		}.andExpect {
 			status { isNotFound() }
 		}.andReturn()
 
@@ -226,6 +250,7 @@ class AssetControllerTest @Autowired constructor(
 	@Test
 	fun `returns the request id in validation error responses`() {
 		val result = mockMvc.post("/api/v1/assets") {
+			with(jwt())
 			contentType = MediaType.APPLICATION_JSON
 			content = """{"name":"","type":"SECURITY","currency":"EUR"}"""
 		}.andExpect {

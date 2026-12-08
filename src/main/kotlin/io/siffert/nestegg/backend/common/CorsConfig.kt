@@ -2,9 +2,11 @@ package io.siffert.nestegg.backend.common
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.boot.context.properties.EnableConfigurationProperties
+import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import org.springframework.web.servlet.config.annotation.CorsRegistry
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import org.springframework.web.cors.CorsConfiguration
+import org.springframework.web.cors.CorsConfigurationSource
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
 @ConfigurationProperties(prefix = "nestegg.cors")
 data class CorsProperties(
@@ -13,15 +15,19 @@ data class CorsProperties(
 
 @Configuration
 @EnableConfigurationProperties(CorsProperties::class)
-class CorsConfig(
-	private val corsProperties: CorsProperties,
-) : WebMvcConfigurer {
+class CorsConfig {
 
-	override fun addCorsMappings(registry: CorsRegistry) {
-		registry.addMapping("/api/**")
-			.allowedOrigins(*corsProperties.allowedOrigins.toTypedArray())
-			.allowedMethods("GET", "POST", "PUT", "DELETE")
+	@Bean
+	fun corsConfigurationSource(corsProperties: CorsProperties): CorsConfigurationSource {
+		val configuration = CorsConfiguration().apply {
+			allowedOrigins = corsProperties.allowedOrigins
+			allowedMethods = listOf("GET", "POST", "PUT", "DELETE")
+			allowedHeaders = listOf("Authorization", "Content-Type")
 			// Browsers hide non-safelisted response headers from JavaScript; the web client needs Location after POST.
-			.exposedHeaders("Location")
+			exposedHeaders = listOf("Location")
+		}
+		return UrlBasedCorsConfigurationSource().apply {
+			registerCorsConfiguration("/api/**", configuration)
+		}
 	}
 }

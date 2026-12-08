@@ -10,9 +10,9 @@ Ordered by dependency: work top to bottom.
 
 ## Frontend, first version
 
-4. [ ] Set up the Vite project and generate the API client from the OpenAPI specification
-5. [ ] Asset list and asset detail with a price history chart
-6. [ ] Forms for assets and prices: map `errors[].code` to form fields, disable submit buttons while a request is running and show a loading indicator (prevents duplicate submissions from double clicks)
+4. [x] Set up the Vite project and generate the API client from the OpenAPI specification
+5. [x] Asset list and asset detail with a price history chart
+6. [x] Forms for assets and prices: map `errors[].code` to form fields, disable submit buttons while a request is running and show a loading indicator (prevents duplicate submissions from double clicks)
 
 ## Holdings
 
