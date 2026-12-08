@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatusCode
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.security.core.AuthenticationException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -32,6 +33,12 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
 		val detail = exception.message ?: "Bad request"
 		val problem = inputProblem(HttpStatus.BAD_REQUEST, detail, listOf(InputError(exception.field, exception.code, detail)))
 		return handleExceptionInternal(exception, problem, HttpHeaders(), HttpStatus.BAD_REQUEST, request)
+	}
+
+	@ExceptionHandler(AuthenticationException::class)
+	fun handleAuthentication(exception: AuthenticationException, request: WebRequest): ResponseEntity<Any>? {
+		log.warn("Authentication failed: {}", exception.message)
+		return problemResponse(exception, HttpStatus.UNAUTHORIZED, "Missing or invalid bearer token", request)
 	}
 
 	@ExceptionHandler(Exception::class)
