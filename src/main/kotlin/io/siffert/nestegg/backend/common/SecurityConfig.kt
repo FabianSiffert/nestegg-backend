@@ -20,6 +20,7 @@ class SecurityConfig {
 		@Qualifier("handlerExceptionResolver") handlerExceptionResolver: HandlerExceptionResolver,
 	): SecurityFilterChain {
 		val bearerTokenEntryPoint = BearerTokenAuthenticationEntryPoint()
+		// Authentication fails in the filter chain before MVC; forwarding to the HandlerExceptionResolver lets GlobalExceptionHandler render the 401 as ProblemDetail.
 		val problemDetailEntryPoint = AuthenticationEntryPoint { request, response, exception ->
 			bearerTokenEntryPoint.commence(request, response, exception)
 			handlerExceptionResolver.resolveException(request, response, null, exception)
